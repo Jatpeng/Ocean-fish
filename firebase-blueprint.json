@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "leaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "Represents an entry in the global high scores list.",
+      "type": "object",
+      "properties": {
+        "username": {
+          "type": "string",
+          "description": "The user-provided pseudonym or nickname."
+        },
+        "score": {
+          "type": "integer",
+          "description": "The final score of the run."
+        },
+        "achievementsCount": {
+          "type": "integer",
+          "description": "The number of unlocked achievements in this run."
+        },
+        "maxFishType": {
+          "type": "string",
+          "description": "The largest/most advanced fish type achieved in this run."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when this score was registered."
+        }
+      },
+      "required": ["username", "score", "achievementsCount", "maxFishType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{entryId}": {
+      "schema": "leaderboardEntry",
+      "description": "Global leaderboard collection where users upload their high scores."
+    }
+  }
+}

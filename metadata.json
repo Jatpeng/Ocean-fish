@@ -1,0 +1,5 @@
+{
+  "name": "Ocean Frenzy",
+  "description": "A classic fish-eat-fish game where you grow by eating smaller fish and avoid bigger ones.",
+  "requestFramePermissions": ["camera"]
+}

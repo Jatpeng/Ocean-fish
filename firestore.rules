@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net - Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Standard high-hardness utility functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Validation Blueprint for Leaderboard Entries (The "Anti-Update-Gap" validation helper)
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['username', 'score', 'achievementsCount', 'maxFishType', 'createdAt'])
+        && data.keys().size() == 5
+        && data.username is string 
+        && data.username.size() >= 1 
+        && data.username.size() <= 40
+        && data.score is int 
+        && data.score >= 0 
+        && data.score <= 10000000
+        && data.achievementsCount is int 
+        && data.achievementsCount >= 0 
+        && data.achievementsCount <= 100
+        && data.maxFishType is string 
+        && data.maxFishType.size() >= 1 
+        && data.maxFishType.size() <= 50
+        && data.createdAt is timestamp;
+    }
+
+    // 2. Leaderboard Endpoint Configuration
+    match /leaderboard/{entryId} {
+      // Allow any user to fetch and view top scores (list and single document get)
+      allow read, get, list: if true;
+
+      // Allow players (guests and authenticated) to submit scores under rigid validation conditions
+      allow create: if isValidLeaderboardEntry(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+
+      // Scores are strictly immutable - prevent modifying or deleting submitted results!
+      allow update, delete: if false;
+    }
+  }
+}
